@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Testy Networks — Premium WiFi</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #05060a;
+  --off-white: #f4f1eb;
+  --cream: #ede9e1;
+  --accent: #c8f04d;
+  --accent-dark: #a8cc30;
+  --blue-elec: #1a6fff;
+  --muted: #8a8982;
+  --border: rgba(5,6,10,0.10);
+  --card: rgba(255,255,255,0.55);
+  --r: 18px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+body{
+  background: var(--off-white);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CUSTOM CURSOR ── */
+#cursor{
+  position:fixed;width:10px;height:10px;
+  background:var(--accent);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform 0.08s ease,width 0.2s,height 0.2s,background 0.2s;
+  mix-blend-mode:multiply;
+}
+#cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1.5px solid var(--ink);border-radius:50%;
+  pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:transform 0.18s ease,width 0.25s,height 0.25s,border-color 0.2s;
+}
+body:hover #cursor{width:12px;height:12px;}
+
+/* ── NOISE TEXTURE OVERLAY ── */
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:1;opacity:0.4;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;width:100%;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 48px;height:72px;
+  background:rgba(244,241,235,0.82);
+  backdrop-filter:blur(24px) saturate(180%);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:18px;letter-spacing:-0.5px;
+  color:var(--ink);text-decoration:none;
+}
+.nav-logo em{color:var(--blue-elec);font-style:normal;}
+.nav-links{display:flex;gap:36px;list-style:none;}
+.nav-links a{
+  font-size:13px;font-weight:500;letter-spacing:0.03em;
+  color:var(--muted);text-decoration:none;
+  transition:color 0.2s;text-transform:uppercase;
+}
+.nav-links a:hover{color:var(--ink);}
+.nav-cta{
+  background:var(--ink);color:var(--accent) !important;
+  padding:9px 22px;border-radius:100px;
+  font-weight:500 !important;letter-spacing:0.02em !important;
+  text-transform:none !important;font-size:13px !important;
+  transition:background 0.2s,transform 0.15s !important;
+}
+.nav-cta:hover{background:#1a1c22;transform:scale(1.03);}
+
+/* ── HERO ── */
+#hero{
+  min-height:100vh;
+  display:grid;grid-template-columns:1fr 1fr;
+  align-items:center;
+  padding:100px 48px 60px;
+  position:relative;overflow:hidden;
+  gap:40px;
+}
+.hero-left{position:relative;z-index:5;}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'Space Mono',monospace;
+  font-size:11px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--muted);
+  border:1px solid var(--border);
+  padding:6px 14px;border-radius:100px;
+  margin-bottom:32px;
+  background:var(--card);backdrop-filter:blur(8px);
+}
+.hero-eyebrow::before{
+  content:'';width:6px;height:6px;border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 0 2px rgba(200,240,77,0.3);
+  animation:pulse 2s ease infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 2px rgba(200,240,77,0.3);}50%{box-shadow:0 0 0 6px rgba(200,240,77,0);}}
+
+.hero-h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(52px,6.5vw,88px);
+  font-weight:800;line-height:0.92;
+  letter-spacing:-3px;
+  margin-bottom:28px;
+}
+.hero-h1 .accent{color:var(--blue-elec);}
+.hero-h1 .pill{
+  display:inline-block;
+  background:var(--accent);color:var(--ink);
+  padding:4px 20px;border-radius:100px;
+  font-size:clamp(32px,4vw,52px);
+  vertical-align:middle;letter-spacing:-1px;
+  margin-left:8px;
+}
+
+.hero-desc{
+  font-size:18px;line-height:1.7;
+  color:var(--muted);font-weight:300;
+  max-width:440px;margin-bottom:40px;
+}
+.hero-desc strong{color:var(--ink);font-weight:500;}
+
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;}
+.btn-dark{
+  background:var(--ink);color:var(--off-white);
+  padding:15px 32px;border-radius:100px;
+  font-size:14px;font-weight:500;
+  text-decoration:none;
+  display:inline-flex;align-items:center;gap:8px;
+  transition:background 0.2s,transform 0.15s;
+  border:none;
+}
+.btn-dark:hover{background:#1a1c22;transform:translateY(-2px);}
+.btn-outline{
+  background:transparent;color:var(--ink);
+  padding:15px 32px;border-radius:100px;
+  font-size:14px;font-weight:500;
+  text-decoration:none;
+  display:inline-flex;align-items:center;gap:8px;
+  border:1.5px solid var(--border);
+  transition:border-color 0.2s,transform 0.15s,background 0.2s;
+}
+.btn-outline:hover{border-color:var(--ink);background:rgba(5,6,10,0.04);transform:translateY(-2px);}
+
+.hero-stats{
+  display:flex;gap:0;margin-top:60px;
+  border:1px solid var(--border);border-radius:var(--r);
+  overflow:hidden;background:var(--card);
+  backdrop-filter:blur(12px);
+  max-width:440px;
+}
+.hero-stat{
+  flex:1;padding:20px 24px;
+  border-right:1px solid var(--border);
+}
+.hero-stat:last-child{border-right:none;}
+.hs-num{
+  font-family:'Syne',sans-serif;
+  font-size:28px;font-weight:800;
+  color:var(--ink);letter-spacing:-1px;
+}
+.hs-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px;}
+
+/* ── HERO RIGHT (WiFi Visual) ── */
+.hero-right{
+  position:relative;z-index:5;
+  display:flex;align-items:center;justify-content:center;
+}
+.wifi-visual{
+  width:460px;height:460px;position:relative;
+}
+.wv-bg{
+  position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,rgba(26,111,255,0.08) 0%, transparent 70%);
+}
+.wv-card{
+  position:absolute;inset:30px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:32px;
+  backdrop-filter:blur(20px);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:16px;
+  box-shadow:0 40px 100px rgba(5,6,10,0.08),0 8px 30px rgba(5,6,10,0.04);
+}
+.wv-arcs{position:relative;width:180px;height:100px;}
+.wv-arc{
+  position:absolute;
+  border:2.5px solid var(--blue-elec);
+  border-bottom:none;
+  border-radius:100px 100px 0 0;
+  left:50%;transform:translateX(-50%);
+  bottom:0;
+  opacity:0;
+  animation:arcIn 0.5s ease forwards;
+}
+.wv-arc:nth-child(1){width:40px;height:22px;animation-delay:0.2s;opacity:0.9;}
+.wv-arc:nth-child(2){width:90px;height:50px;animation-delay:0.4s;opacity:0.6;}
+.wv-arc:nth-child(3){width:140px;height:78px;animation-delay:0.6s;opacity:0.35;}
+.wv-arc:nth-child(4){width:180px;height:100px;animation-delay:0.8s;opacity:0.15;}
+.wv-dot{width:10px;height:10px;background:var(--blue-elec);border-radius:50%;position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);box-shadow:0 0 0 3px rgba(26,111,255,0.2);}
+@keyframes arcIn{from{opacity:0;transform:translateX(-50%) scaleX(0.6);}to{opacity:var(--op,1);transform:translateX(-50%) scaleX(1);}}
+
+.wv-speed{
+  font-family:'Syne',sans-serif;font-size:48px;font-weight:800;
+  color:var(--ink);letter-spacing:-2px;
+  line-height:1;
+}
+.wv-unit{font-size:16px;color:var(--muted);font-weight:300;letter-spacing:0.02em;}
+
+.wv-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:0 20px;}
+.chip{
+  font-size:12px;font-weight:500;
+  padding:5px 14px;border-radius:100px;
+  border:1px solid var(--border);background:rgba(255,255,255,0.8);
+  color:var(--muted);
+}
+.chip.on{background:var(--accent);border-color:var(--accent-dark);color:var(--ink);}
+
+/* Floating mini cards */
+.float-card{
+  position:absolute;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;backdrop-filter:blur(16px);
+  padding:12px 16px;
+  box-shadow:0 8px 32px rgba(5,6,10,0.08);
+  font-size:12px;white-space:nowrap;
+}
+.fc1{top:20px;left:-20px;animation:fcFloat1 5s ease-in-out infinite;}
+.fc2{bottom:60px;right:-30px;animation:fcFloat2 5.5s ease-in-out infinite;}
+.fc3{top:100px;right:-10px;animation:fcFloat3 4.5s ease-in-out infinite;}
+@keyframes fcFloat1{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+@keyframes fcFloat2{0%,100%{transform:translateY(0);}50%{transform:translateY(8px);}}
+@keyframes fcFloat3{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+.fc-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;}
+.fc-val{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:var(--ink);}
+.fc-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;margin-right:6px;animation:pulse 1.8s ease infinite;}
+
+/* Hero background deco */
+.hero-blob{
+  position:absolute;
+  border-radius:50%;
+  pointer-events:none;z-index:0;
+}
+.blob1{
+  width:600px;height:600px;
+  background:radial-gradient(circle,rgba(200,240,77,0.18) 0%,transparent 70%);
+  top:-200px;right:-100px;
+}
+.blob2{
+  width:400px;height:400px;
+  background:radial-gradient(circle,rgba(26,111,255,0.10) 0%,transparent 70%);
+  bottom:-100px;left:-100px;
+}
+
+/* ── SECTION BASE ── */
+section{position:relative;z-index:5;padding:100px 48px;}
+.tag{
+  font-family:'Space Mono',monospace;
+  font-size:10px;letter-spacing:0.14em;
+  text-transform:uppercase;color:var(--muted);
+  margin-bottom:16px;
+  display:flex;align-items:center;gap:10px;
+}
+.tag::before{content:'';width:24px;height:1px;background:var(--muted);}
+.s-title{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(36px,4.5vw,60px);
+  font-weight:800;letter-spacing:-2px;
+  line-height:1.0;margin-bottom:60px;
+}
+.s-title em{color:var(--blue-elec);font-style:normal;}
+
+/* ── PLANS ── */
+#plans{background:var(--ink);color:var(--off-white);}
+#plans .tag{color:var(--muted);}
+#plans .tag::before{background:var(--muted);}
+#plans .s-title em{color:var(--accent);}
+
+.toggle-wrap{
+  display:flex;gap:4px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:100px;
+  padding:4px;
+  width:fit-content;
+  margin-bottom:60px;
+}
+.tgl{
+  background:transparent;color:rgba(244,241,235,0.5);
+  border:none;padding:10px 28px;border-radius:100px;
+  font-size:13px;font-weight:500;cursor:none;
+  transition:all 0.25s;font-family:'DM Sans',sans-serif;
+}
+.tgl.active{background:var(--accent);color:var(--ink);}
+
+.night-banner{
+  display:flex;align-items:center;gap:12px;
+  background:rgba(200,240,77,0.08);
+  border:1px solid rgba(200,240,77,0.2);
+  border-radius:12px;padding:14px 20px;
+  font-size:13px;color:rgba(244,241,235,0.7);
+  margin-bottom:48px;max-width:520px;
+}
+.night-banner strong{color:var(--accent);}
+
+.plans-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;margin-bottom:60px;
+}
+.plan-card{
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:24px;padding:36px 32px;
+  position:relative;overflow:hidden;
+  transition:border-color 0.3s,transform 0.3s;
+  background:rgba(255,255,255,0.04);
+  backdrop-filter:blur(4px);
+}
+.plan-card:hover{border-color:rgba(255,255,255,0.25);transform:translateY(-4px);}
+.plan-card.featured{
+  background:var(--accent);
+  border-color:var(--accent);
+}
+.plan-card.featured *{color:var(--ink) !important;}
+.plan-card.featured .plan-feat li::before{background:var(--ink) !important;}
+.feat-tag{
+  position:absolute;top:20px;right:20px;
+  font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
+  background:var(--ink);color:var(--accent);
+  padding:4px 12px;border-radius:100px;
+  font-family:'Space Mono',monospace;
+}
+.plan-icon-wrap{
+  width:48px;height:48px;border-radius:14px;
+  border:1px solid rgba(255,255,255,0.12);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;margin-bottom:28px;
+}
+.plan-card.featured .plan-icon-wrap{border-color:rgba(5,6,10,0.15);background:rgba(5,6,10,0.08);}
+.plan-dur{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:13px;letter-spacing:0.04em;text-transform:uppercase;
+  color:var(--off-white);margin-bottom:6px;
+}
+.plan-sub{font-size:13px;color:rgba(244,241,235,0.4);margin-bottom:28px;}
+.plan-price-wrap{margin-bottom:24px;}
+.plan-ksh{font-size:14px;color:rgba(244,241,235,0.5);vertical-align:super;margin-right:2px;}
+.plan-amount{
+  font-family:'Syne',sans-serif;font-size:56px;font-weight:800;
+  color:var(--off-white);letter-spacing:-3px;line-height:1;
+}
+.plan-card.featured .plan-ksh{color:rgba(5,6,10,0.5);}
+.plan-night-badge{
+  display:none;
+  font-size:11px;color:var(--ink);
+  background:rgba(5,6,10,0.12);
+  padding:2px 10px;border-radius:100px;
+  font-family:'Space Mono',monospace;letter-spacing:0.03em;
+  margin-top:8px;width:fit-content;
+}
+.plan-feat{list-style:none;margin-bottom:32px;}
+.plan-feat li{
+  font-size:13px;color:rgba(244,241,235,0.6);
+  padding:5px 0;display:flex;align-items:center;gap:10px;
+}
+.plan-feat li::before{
+  content:'';width:6px;height:6px;border-radius:50%;
+  background:rgba(244,241,235,0.3);flex-shrink:0;
+}
+.plan-btn{
+  display:block;text-align:center;
+  background:rgba(255,255,255,0.09);
+  color:var(--off-white);
+  padding:13px;border-radius:100px;
+  font-size:13px;font-weight:500;
+  text-decoration:none;
+  border:1px solid rgba(255,255,255,0.1);
+  transition:all 0.2s;
+}
+.plan-btn:hover{background:rgba(255,255,255,0.15);}
+.plan-card.featured .plan-btn{
+  background:var(--ink);color:var(--accent);
+  border-color:transparent;
+}
+.plan-card.featured .plan-btn:hover{background:#1a1c22;}
+
+/* Long plans */
+.long-title{
+  font-family:'Syne',sans-serif;font-size:22px;font-weight:700;
+  color:rgba(244,241,235,0.7);margin-bottom:24px;letter-spacing:-0.5px;
+}
+.long-title em{color:var(--off-white);font-style:normal;}
+.long-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.long-card{
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:20px;padding:32px;
+  display:flex;align-items:center;gap:28px;
+  transition:all 0.3s;background:rgba(255,255,255,0.03);
+}
+.long-card:hover{border-color:rgba(255,255,255,0.2);transform:translateY(-3px);}
+.long-emo{font-size:36px;flex-shrink:0;}
+.long-info{}
+.long-name{
+  font-family:'Syne',sans-serif;font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:0.1em;
+  color:rgba(244,241,235,0.4);margin-bottom:8px;
+}
+.long-price{
+  font-family:'Syne',sans-serif;font-size:36px;font-weight:800;
+  color:var(--off-white);letter-spacing:-1.5px;line-height:1;margin-bottom:6px;
+}
+.long-price sup{font-size:16px;color:rgba(244,241,235,0.4);vertical-align:super;margin-right:2px;}
+.long-desc{font-size:13px;color:rgba(244,241,235,0.4);line-height:1.5;}
+.long-btn{
+  margin-top:16px;display:inline-block;
+  font-size:12px;font-weight:500;color:var(--accent);
+  text-decoration:none;letter-spacing:0.02em;
+  border-bottom:1px solid rgba(200,240,77,0.3);
+  padding-bottom:2px;
+  transition:border-color 0.2s;
+}
+.long-btn:hover{border-color:var(--accent);}
+
+/* ── ABOUT ── */
+#about{
+  background:var(--cream);
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:80px;align-items:center;
+}
+.about-left{}
+.about-big-text{
+  font-family:'Syne',sans-serif;font-size:clamp(28px,3vw,42px);
+  font-weight:800;letter-spacing:-1.5px;line-height:1.2;
+  color:var(--ink);margin-bottom:32px;
+}
+.about-big-text em{color:var(--blue-elec);font-style:normal;}
+.about-p{
+  font-size:16px;line-height:1.8;color:var(--muted);
+  font-weight:300;margin-bottom:16px;
+}
+.feature-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:12px;margin-top:40px;
+}
+.feat-pill{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(5,6,10,0.04);
+  border:1px solid var(--border);
+  border-radius:12px;padding:12px 16px;
+  font-size:13px;font-weight:500;color:var(--ink);
+  transition:background 0.2s,border-color 0.2s;
+}
+.feat-pill:hover{background:var(--accent);border-color:var(--accent-dark);}
+.feat-pill .fp-ico{font-size:16px;}
+
+.about-right{}
+.about-stat-cards{display:flex;flex-direction:column;gap:16px;}
+.asc{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:28px 32px;
+  backdrop-filter:blur(8px);
+  transition:transform 0.25s;
+}
+.asc:hover{transform:translateX(8px);}
+.asc-num{
+  font-family:'Syne',sans-serif;font-size:48px;font-weight:800;
+  color:var(--ink);letter-spacing:-2px;line-height:1;margin-bottom:4px;
+}
+.asc-num em{color:var(--blue-elec);font-style:normal;}
+.asc-label{font-size:14px;color:var(--muted);}
+
+/* ── NETWORK ── */
+#network{
+  text-align:center;
+  background:linear-gradient(180deg,var(--off-white) 0%,var(--cream) 100%);
+}
+.network-ring-container{
+  position:relative;width:320px;height:320px;margin:0 auto 60px;
+}
+.nr{
+  position:absolute;inset:0;border-radius:50%;
+  border:1px solid rgba(26,111,255,0.15);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  animation:nrPulse 4s ease-in-out infinite;
+}
+.nr1{width:80px;height:80px;animation-delay:0s;border-color:rgba(26,111,255,0.5);}
+.nr2{width:140px;height:140px;animation-delay:0.4s;}
+.nr3{width:210px;height:210px;animation-delay:0.8s;}
+.nr4{width:280px;height:280px;animation-delay:1.2s;}
+.nr5{width:320px;height:320px;animation-delay:1.6s;border-color:rgba(26,111,255,0.05);}
+@keyframes nrPulse{
+  0%,100%{opacity:1;}50%{opacity:0.25;}
+}
+.nr-center{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:56px;height:56px;
+  background:var(--blue-elec);
+  border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;
+  box-shadow:0 0 0 8px rgba(26,111,255,0.1),0 0 0 16px rgba(26,111,255,0.05);
+}
+.device-row{
+  display:flex;justify-content:center;gap:24px;flex-wrap:wrap;
+  margin-top:60px;
+}
+.device-item{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:20px 24px;min-width:90px;
+  font-size:12px;color:var(--muted);font-weight:500;
+  text-transform:uppercase;letter-spacing:0.05em;
+  transition:all 0.2s;
+}
+.device-item:hover{background:var(--ink);color:var(--accent);border-color:var(--ink);transform:translateY(-4px);}
+.device-item:hover .device-ico{filter:grayscale(0);}
+.device-ico{font-size:28px;margin-bottom:4px;}
+
+/* ── CONTACT ── */
+#contact{
+  background:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  min-height:70vh;
+}
+.contact-inner{
+  max-width:580px;width:100%;text-align:center;
+}
+.contact-inner .tag{color:rgba(244,241,235,0.3);justify-content:center;}
+.contact-inner .tag::before{background:rgba(244,241,235,0.3);}
+.contact-h2{
+  font-family:'Syne',sans-serif;font-size:clamp(42px,6vw,80px);
+  font-weight:800;letter-spacing:-3px;
+  color:var(--off-white);line-height:0.95;margin-bottom:20px;
+}
+.contact-h2 em{color:var(--accent);font-style:normal;}
+.contact-sub{font-size:16px;color:rgba(244,241,235,0.4);margin-bottom:48px;line-height:1.7;font-weight:300;}
+.wa-btn{
+  display:inline-flex;align-items:center;gap:14px;
+  background:#25D366;color:#fff;
+  padding:18px 40px;border-radius:100px;
+  font-size:16px;font-weight:500;
+  text-decoration:none;
+  transition:all 0.25s;
+  box-shadow:0 20px 60px rgba(37,211,102,0.25);
+}
+.wa-btn:hover{transform:translateY(-3px);box-shadow:0 28px 70px rgba(37,211,102,0.35);}
+.wa-icon{
+  width:26px;height:26px;
+  background:rgba(255,255,255,0.2);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+}
+.contact-note{
+  font-size:12px;color:rgba(244,241,235,0.2);
+  margin-top:28px;font-family:'Space Mono',monospace;letter-spacing:0.06em;
+}
+.contact-number{
+  display:inline-block;
+  font-family:'Syne',sans-serif;font-size:42px;font-weight:800;
+  color:rgba(244,241,235,0.12);letter-spacing:-1px;
+  margin-top:48px;
+}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--ink);
+  border-top:1px solid rgba(255,255,255,0.06);
+  padding:28px 48px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:relative;z-index:5;
+}
+.footer-logo{
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:16px;color:var(--off-white);
+}
+.footer-logo em{color:var(--accent);font-style:normal;}
+.footer-mid{font-size:12px;color:rgba(244,241,235,0.2);}
+.footer-right{
+  font-family:'Space Mono',monospace;
+  font-size:10px;letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:rgba(244,241,235,0.2);
+}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.8s cubic-bezier(0.22,1,0.36,1),transform 0.8s cubic-bezier(0.22,1,0.36,1);}
+.reveal.in{opacity:1;transform:none;}
+.reveal-d1{transition-delay:0.1s;}
+.reveal-d2{transition-delay:0.2s;}
+.reveal-d3{transition-delay:0.3s;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  nav{padding:0 20px;}
+  .nav-links{display:none;}
+  section{padding:70px 24px;}
+  #hero{grid-template-columns:1fr;padding:100px 24px 60px;}
+  .hero-right{display:none;}
+  .plans-grid{grid-template-columns:1fr;}
+  .long-grid{grid-template-columns:1fr;}
+  #about{grid-template-columns:1fr;padding:70px 24px;}
+  .feature-grid{grid-template-columns:1fr;}
+  footer{flex-direction:column;gap:12px;text-align:center;padding:24px;}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">TESTY<em>.</em>NETWORKS</a>
+  <ul class="nav-links">
+    <li><a href="#plans">Plans</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#network">Coverage</a></li>
+    <li><a href="#contact" class="nav-cta">Get Connected</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-blob blob1"></div>
+  <div class="hero-blob blob2"></div>
+
+  <div class="hero-left">
+    <div class="hero-eyebrow">Kenya's Fastest Hotspot</div>
+    <h1 class="hero-h1">
+      BLAZING<br>
+      <span class="accent">FAST</span><span class="pill">WiFi</span>
+    </h1>
+    <p class="hero-desc">
+      Stay connected on your terms. Plans from <strong>Ksh 15</strong> — no contracts, no hidden fees, no compromises. Pure internet, pure speed.
+    </p>
+    <div class="hero-actions">
+      <a href="#plans" class="btn-dark">View Plans →</a>
+      <a href="https://wa.me/254704267824" target="_blank" class="btn-outline">WhatsApp Us</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hs-num">99.9%</div>
+        <div class="hs-label">Uptime</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hs-num">∞</div>
+        <div class="hs-label">Data</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hs-num">24/7</div>
+        <div class="hs-label">Support</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="wifi-visual">
+      <div class="wv-bg"></div>
+
+      <!-- Float cards -->
+      <div class="float-card fc1">
+        <div class="fc-label">Status</div>
+        <div class="fc-val"><span class="fc-dot"></span>Connected</div>
+      </div>
+      <div class="float-card fc2">
+        <div class="fc-label">Active Plans</div>
+        <div class="fc-val">Weekly · Ksh 150</div>
+      </div>
+      <div class="float-card fc3">
+        <div class="fc-label">Network</div>
+        <div class="fc-val">Testy Premium</div>
+      </div>
+
+      <div class="wv-card">
+        <div class="wv-arcs">
+          <div class="wv-arc"></div>
+          <div class="wv-arc"></div>
+          <div class="wv-arc"></div>
+          <div class="wv-arc"></div>
+          <div class="wv-dot"></div>
+        </div>
+        <div>
+          <div class="wv-speed">Fast</div>
+          <div class="wv-unit">Always-on internet</div>
+        </div>
+        <div class="wv-chips">
+          <span class="chip on">Unlimited</span>
+          <span class="chip on">Secure</span>
+          <span class="chip">No Cap</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section id="plans">
+  <div class="tag">Pricing</div>
+  <h2 class="s-title">Choose your <em>plan</em></h2>
+
+  <div class="night-banner">
+    <span>🌙</span>
+    <span>All hourly plans are <strong>Ksh 5 cheaper</strong> during night hours — toggle to see night prices.</span>
+  </div>
+
+  <div class="toggle-wrap">
+    <button class="tgl active" onclick="setTime('day',this)">☀ Day Prices</button>
+    <button class="tgl" onclick="setTime('night',this)">🌙 Night Prices</button>
+  </div>
+
+  <!-- Hour plans -->
+  <div class="plans-grid">
+    <div class="plan-card reveal">
+      <div class="plan-icon-wrap">⚡</div>
+      <div class="plan-dur">1 Hour</div>
+      <div class="plan-sub">Quick browse session</div>
+      <div class="plan-price-wrap">
+        <span class="plan-ksh">Ksh</span><span class="plan-amount price-val" data-day="15" data-night="10">15</span>
+        <div class="plan-night-badge" id="nb1">🌙 Night Rate</div>
+      </div>
+      <ul class="plan-feat">
+        <li>Unlimited data</li>
+        <li>Full speed</li>
+        <li>No contracts</li>
+      </ul>
+      <a href="https://wa.me/254704267824?text=Hi!%20I'd%20like%20the%201-hour%20plan%20for%20Ksh%2015" target="_blank" class="plan-btn">Order via WhatsApp →</a>
+    </div>
+
+    <div class="plan-card featured reveal reveal-d1">
+      <div class="feat-tag">Popular</div>
+      <div class="plan-icon-wrap">🚀</div>
+      <div class="plan-dur">2 Hours</div>
+      <div class="plan-sub">Best value for most users</div>
+      <div class="plan-price-wrap">
+        <span class="plan-ksh">Ksh</span><span class="plan-amount price-val" data-day="25" data-night="20">25</span>
+        <div class="plan-night-badge" id="nb2">🌙 Night Rate</div>
+      </div>
+      <ul class="plan-feat">
+        <li>Unlimited data</li>
+        <li>Full speed</li>
+        <li>No contracts</li>
+      </ul>
+      <a href="https://wa.me/254704267824?text=Hi!%20I'd%20like%20the%202-hour%20plan%20for%20Ksh%2025" target="_blank" class="plan-btn">Order via WhatsApp →</a>
+    </div>
+
+    <div class="plan-card reveal reveal-d2">
+      <div class="plan-icon-wrap">💎</div>
+      <div class="plan-dur">3 Hours</div>
+      <div class="plan-sub">Extended heavy-use session</div>
+      <div class="plan-price-wrap">
+        <span class="plan-ksh">Ksh</span><span class="plan-amount price-val" data-day="40" data-night="35">40</span>
+        <div class="plan-night-badge" id="nb3">🌙 Night Rate</div>
+      </div>
+      <ul class="plan-feat">
+        <li>Unlimited data</li>
+        <li>Full speed</li>
+        <li>Priority access</li>
+      </ul>
+      <a href="https://wa.me/254704267824?text=Hi!%20I'd%20like%20the%203-hour%20plan%20for%20Ksh%2040" target="_blank" class="plan-btn">Order via WhatsApp →</a>
+    </div>
+  </div>
+
+  <!-- Long term -->
+  <div class="long-title reveal">Long-term <em>Bundles</em></div>
+  <div class="long-grid">
+    <div class="long-card reveal">
+      <div class="long-emo">📅</div>
+      <div class="long-info">
+        <div class="long-name">Weekly Bundle</div>
+        <div class="long-price"><sup>Ksh</sup>150</div>
+        <div class="long-desc">7 days of unlimited access. Browse, stream, and work all week.</div>
+        <a href="https://wa.me/254704267824?text=Hi!%20I'd%20like%20the%20Weekly%20plan%20for%20Ksh%20150" target="_blank" class="long-btn">Order now →</a>
+      </div>
+    </div>
+    <div class="long-card reveal reveal-d1">
+      <div class="long-emo">🏆</div>
+      <div class="long-info">
+        <div class="long-name">Monthly Bundle</div>
+        <div class="long-price"><sup>Ksh</sup>900</div>
+        <div class="long-desc">30 days of unlimited access. Our best value for daily users.</div>
+        <a href="https://wa.me/254704267824?text=Hi!%20I'd%20like%20the%20Monthly%20plan%20for%20Ksh%20900" target="_blank" class="long-btn">Order now →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-left reveal">
+    <div class="tag">About Us</div>
+    <h2 class="about-big-text">Keeping your<br>community <em>connected</em></h2>
+    <p class="about-p">We're a local WiFi hotspot provider passionate about affordable internet. Our infrastructure brings high-speed access right to your doorstep — whether you're a student, professional, or just browsing for fun.</p>
+    <p class="about-p">Available 24/7. No setup fees. Friendly WhatsApp support always a message away.</p>
+    <div class="feature-grid">
+      <div class="feat-pill"><span class="fp-ico">📡</span> Strong Signal</div>
+      <div class="feat-pill"><span class="fp-ico">⚡</span> High Speed</div>
+      <div class="feat-pill"><span class="fp-ico">🔒</span> Secure</div>
+      <div class="feat-pill"><span class="fp-ico">💬</span> 24/7 Support</div>
+      <div class="feat-pill"><span class="fp-ico">💰</span> Best Prices</div>
+      <div class="feat-pill"><span class="fp-ico">📶</span> Wide Coverage</div>
+    </div>
+  </div>
+
+  <div class="about-right">
+    <div class="about-stat-cards">
+      <div class="asc reveal">
+        <div class="asc-num">99<em>.9%</em></div>
+        <div class="asc-label">Network uptime — always on when you need it</div>
+      </div>
+      <div class="asc reveal reveal-d1">
+        <div class="asc-num"><em>∞</em></div>
+        <div class="asc-label">Unlimited data on every single plan</div>
+      </div>
+      <div class="asc reveal reveal-d2">
+        <div class="asc-num">24<em>/7</em></div>
+        <div class="asc-label">Support via WhatsApp — fast, friendly, local</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NETWORK -->
+<section id="network">
+  <div class="tag" style="justify-content:center">Coverage</div>
+  <h2 class="s-title" style="text-align:center">Our <em>Network</em></h2>
+  <div class="network-ring-container">
+    <div class="nr nr5"></div>
+    <div class="nr nr4"></div>
+    <div class="nr nr3"></div>
+    <div class="nr nr2"></div>
+    <div class="nr nr1"></div>
+    <div class="nr-center">📡</div>
+  </div>
+  <p style="max-width:480px;margin:0 auto;color:var(--muted);font-size:16px;line-height:1.8;text-align:center;font-weight:300;">Our access points are strategically placed for maximum coverage. Fast, reliable, and always on — wherever you are.</p>
+  <div class="device-row">
+    <div class="device-item"><div class="device-ico">📱</div>Phones</div>
+    <div class="device-item"><div class="device-ico">💻</div>Laptops</div>
+    <div class="device-item"><div class="device-ico">📺</div>Smart TVs</div>
+    <div class="device-item"><div class="device-ico">🖥️</div>Desktops</div>
+    <div class="device-item"><div class="device-ico">🎮</div>Gaming</div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="tag">Get Connected</div>
+    <h2 class="contact-h2">Talk to<br>us <em>now</em></h2>
+    <p class="contact-sub">Message us on WhatsApp and we'll get you connected in minutes. No waiting, no bureaucracy — just fast internet.</p>
+    <a href="https://wa.me/254704267824" target="_blank" class="wa-btn">
+      <div class="wa-icon">💬</div>
+      Chat on WhatsApp
+    </a>
+    <div class="contact-note">0704 267 824 · Available 24/7</div>
+    <div class="contact-number">0704 267 824</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">TESTY<em>.</em>NETWORKS</div>
+  <div class="footer-mid">© 2025 Testy Networks · Fast WiFi, Fair Prices</div>
+  <div class="footer-right">Always Connected</div>
+</footer>
+
+<script>
+// Custom cursor
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);})();
+document.querySelectorAll('a,button,.plan-card,.feat-pill,.device-item,.asc,.long-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='18px';cur.style.height='18px';ring.style.width='52px';ring.style.height='52px';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='10px';cur.style.height='10px';ring.style.width='36px';ring.style.height='36px';});
+});
+
+// Reveal on scroll
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});
+},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// Day/night toggle
+function setTime(mode,btn){
+  document.querySelectorAll('.tgl').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const night=mode==='night';
+  document.querySelectorAll('.price-val').forEach(el=>{
+    el.textContent=night?el.dataset.night:el.dataset.day;
+  });
+  ['nb1','nb2','nb3'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.style.display=night?'block':'none';
+  });
+}
+
+// Stagger hero on load
+document.querySelectorAll('.hero-left > *').forEach((el,i)=>{
+  el.style.animationDelay=i*0.1+'s';
+  el.style.opacity='0';el.style.transform='translateY(24px)';
+  el.style.animation=`heroIn 0.7s cubic-bezier(0.22,1,0.36,1) ${i*0.1}s forwards`;
+});
+const st=document.createElement('style');
+st.textContent='@keyframes heroIn{to{opacity:1;transform:none;}}';
+document.head.appendChild(st);
+</script>
+</body>
+</html>
